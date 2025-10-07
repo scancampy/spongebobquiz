@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SpongebobQuiz</string>
+    <string name="label_true">TRUE</string>
+    <string name="label_false">FALSE</string>
+</resources>
