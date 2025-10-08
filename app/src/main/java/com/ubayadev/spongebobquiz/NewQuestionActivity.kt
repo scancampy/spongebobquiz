@@ -1,15 +1,18 @@
 package com.ubayadev.spongebobquiz
 
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.squareup.picasso.Picasso
 import com.ubayadev.spongebobquiz.databinding.ActivityNewQuestionBinding
 
 class NewQuestionActivity : AppCompatActivity() {
@@ -68,18 +71,33 @@ class NewQuestionActivity : AppCompatActivity() {
             }
         }
 
+        // handle edit text url
+        binding.txtImageURL.setOnKeyListener { v, keyCode, event ->
+            if(keyCode == KeyEvent.KEYCODE_ENTER) {
+                // load picasso
+                val url = binding.txtImageURL.text.toString()
+                val builder = Picasso.Builder(this)
+                builder.listener { picasso, uri, exception ->
+                    exception.printStackTrace()
+                    Toast.makeText(this, "Invalid URL",
+                        Toast.LENGTH_SHORT).show()
+                }
+                builder.build().load(url).into(binding.imgPreview)
+                // method chaining
+            }
+            true
+        }
 
         // handle btn Save
         binding.btnSave.setOnClickListener {
             val question = binding.txtNewQuestion.text.toString() // immutable
-            //val radio= findViewById<RadioButton>(binding.radioAnswer.checkedRadioButtonId)
-            //var answer = radio.text.toString().lowercase().toBoolean()
-            //answer = radio.text == "True"
             val answer = binding.radioTrue.isChecked
             val imageName = items[binding.spinnerImage.selectedItemPosition]
             val imgid = resources.getIdentifier(imageName, "drawable", packageName)
+            val url = binding.txtImageURL.text.toString()
+            val available = binding.checkAvailable.isChecked
 
-            val q = Question(question, answer, imgid)
+            val q = Question(question, answer, imgid, url, available)
             var list = QuestionData.questions.toMutableList()
             list.add(q)
             QuestionData.questions = list.toTypedArray()
